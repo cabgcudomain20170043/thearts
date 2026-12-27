@@ -10,8 +10,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- html2pdf.js for PDF Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- Supabase JS Client -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         :root {
@@ -731,10 +729,55 @@
         sortDown: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`
     };
 
-    // Supabase Configuration
-    const SUPABASE_URL = "https://knlmtrzxtqcmgaydwzqz.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_9ROUJP2trRbgsbnrCB5K9g_KXSwis3O";
-    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // PocketBase Configuration (database: db.cabgcu.com)
+    // The page signs in as a dedicated PocketBase user (not the admin) to read and write the Arts data.
+    const PB_URL = "https://db.cabgcu.com";
+    const PB_LOGIN = { identity: "arts-page@cabgcu.com", password: "l1z5dYOZxqIXMeem6p4BtBAzs42sbDRY" };
+    let _pbToken = null;
+
+    async function pbAuth(force = false) {
+        if (_pbToken && !force) return _pbToken;
+        const r = await fetch(PB_URL + "/api/collections/users/auth-with-password", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(PB_LOGIN)
+        });
+        if (!r.ok) throw new Error("PocketBase login failed (" + r.status + ")");
+        _pbToken = (await r.json()).token;
+        return _pbToken;
+    }
+
+    // Sends one request to the PocketBase API; signs in again once if the token has expired
+    async function pbReq(method, path, body, form) {
+        let tok = await pbAuth();
+        const send = () => fetch(PB_URL + "/api/" + path, {
+            method,
+            headers: Object.assign({ Authorization: tok }, body ? { "Content-Type": "application/json" } : {}),
+            body: form || (body ? JSON.stringify(body) : undefined)
+        });
+        let r = await send();
+        if (r.status === 401 || r.status === 403) { tok = await pbAuth(true); r = await send(); }
+        return r;
+    }
+
+    // Returns the saved row for one id (state_2026-2027 or master_index), like a single-row read
+    async function pbGetState(id) {
+        try {
+            const f = encodeURIComponent('(state_id="' + id + '")');
+            const r = await pbReq("GET", "collections/arts_app_state/records?filter=" + f + "&perPage=1");
+            if (!r.ok) return { data: null, error: { message: "HTTP " + r.status } };
+            const j = await r.json();
+            return { data: j.items[0] || null, error: null };
+        } catch (e) { return { data: null, error: { message: String(e) } }; }
+    }
+
+    // Saves one row by id: updates it if it exists, creates it otherwise
+    async function pbUpsertState(id, fields) {
+        const { data: existing, error } = await pbGetState(id);
+        if (error) throw new Error(error.message);
+        const r = existing
+            ? await pbReq("PATCH", "collections/arts_app_state/records/" + existing.id, fields)
+            : await pbReq("POST", "collections/arts_app_state/records", Object.assign({ state_id: id }, fields));
+        if (!r.ok) throw new Error("Save failed (HTTP " + r.status + ")");
+    }
 
     let appName = 'Arts Events Manager';
     let appBackgroundImage = localStorage.getItem('arts_app_bg') || '';
@@ -2028,9 +2071,9 @@
     }
 
     async function loadMasterIndex() {
-        if (!SUPABASE_URL) return;
+        if (!PB_URL) return;
         try {
-            const { data } = await _supabase.from('app_state').select('settings').eq('id', 'master_index').single();
+            const { data } = await pbGetState('master_index');
             if (data && data.settings) {
                 if (data.settings.availableYears) {
                     const cloudYears = data.settings.availableYears;
@@ -2053,7 +2096,7 @@
     }
 
     async function syncToCloud() {
-        if (!SUPABASE_URL || isReadOnly) return;
+        if (!PB_URL || isReadOnly) return;
         if (!syncSafe) return; // SAFEGUARD: Prevent accidental data wipes
         
         if (isSyncing) {
@@ -2071,15 +2114,13 @@
         const snapSettings = { appName, columnLabels, milestoneOffsets, appBackgroundImage, appIconImage };
 
         try {
-            await _supabase.from('app_state').upsert({
-                id: `state_${snapYear}`,
+            await pbUpsertState(`state_${snapYear}`, {
                 events: snapEvents,
                 expenses: snapExpenses,
                 budgets: snapBudgets,
                 settings: snapSettings
             });
-            await _supabase.from('app_state').upsert({
-                id: 'master_index',
+            await pbUpsertState('master_index', {
                 settings: { availableYears: availableYears, masterPasswordHash: masterPasswordHash }
             });
         } catch (e) { console.error("Sync Error", e); } 
@@ -2096,14 +2137,14 @@
     }
 
     async function loadFromCloud(force = false) {
-        if (!SUPABASE_URL || isReadOnly) return;
+        if (!PB_URL || isReadOnly) return;
         if (isSyncing && !force) return;
 
         // Remember the local version when we *started* asking the server
         const fetchVersion = localVersion;
 
         try {
-            const { data: indexData } = await _supabase.from('app_state').select('settings').eq('id', 'master_index').single();
+            const { data: indexData } = await pbGetState('master_index');
             if (indexData && indexData.settings && indexData.settings.availableYears) {
                 const cloudYears = indexData.settings.availableYears;
                 const merged = [...new Set([...availableYears, ...cloudYears])].sort();
@@ -2118,10 +2159,10 @@
             }
 
             const targetYear = currentYear; // Lock target year for safety
-            const { data, error } = await _supabase.from('app_state').select('*').eq('id', `state_${targetYear}`).single();
+            const { data, error } = await pbGetState(`state_${targetYear}`);
             
             if (error && error.code !== 'PGRST116') { 
-                console.error("Supabase Load Error:", error);
+                console.error("Load Error:", error);
                 if (force) alert("Network interrupted. Please refresh the page to see your data.");
                 return;
             }
@@ -2404,14 +2445,18 @@
                 const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
                 const filePath = `uploads/${fileName}`;
 
-                const { data, error } = await _supabase.storage.from('files').upload(filePath, file);
+                const form = new FormData();
+                form.append('name', fileName);
+                form.append('year', currentYear);
+                form.append('file', file, fileName);
+                const r = await pbReq('POST', 'collections/arts_files/records', null, form);
+                const rec = r.ok ? await r.json() : null;
                 
-                if (error) {
-                    console.error(error);
-                    uiCallback('Failed'); alert("Upload Failed: " + error.message); resolve(null);
+                if (!rec) {
+                    console.error('Upload failed, HTTP ' + r.status);
+                    uiCallback('Failed'); alert("Upload Failed (HTTP " + r.status + ")"); resolve(null);
                 } else {
-                    const { data: publicUrlData } = _supabase.storage.from('files').getPublicUrl(filePath);
-                    uiCallback('Done'); resolve(publicUrlData.publicUrl);
+                    uiCallback('Done'); resolve(PB_URL + '/api/files/arts_files/' + rec.id + '/' + rec.file);
                 }
             } catch (e) { 
                 console.error(e);
@@ -2545,16 +2590,14 @@
         
         updateFileListUI(cat);
 
-        // Actually delete the physical file from the Supabase bucket to free up quota
+        // Actually delete the physical file from PocketBase storage to free up quota
         if (fileToDel && fileToDel.url) {
             try {
-                const urlPath = new URL(fileToDel.url).pathname;
-                // Supabase URLs look like: /storage/v1/object/public/files/uploads/filename.jpg
-                const pathParts = urlPath.split('/public/files/');
-                if (pathParts.length > 1) {
-                    const filePath = decodeURIComponent(pathParts[1]); // Decode in case of spaces in filename
-                    const { error } = await _supabase.storage.from('files').remove([filePath]);
-                    if (error) console.error("Failed to wipe from Supabase bucket:", error.message);
+                // PocketBase URLs look like: /api/files/arts_files/RECORD_ID/filename.jpg
+                const m = fileToDel.url.match(/\/api\/files\/arts_files\/([^/]+)\//);
+                if (m) {
+                    const r = await pbReq('DELETE', 'collections/arts_files/records/' + m[1]);
+                    if (!r.ok && r.status !== 404) console.error("Failed to delete file, HTTP " + r.status);
                 }
             } catch (e) {
                 console.error("Error parsing URL or deleting:", e);
