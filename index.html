@@ -8,56 +8,151 @@
     <link rel="apple-touch-icon" href="https://i.imgur.com/wR5HGeC.png">
     <!-- Tailwind CSS for Layouting -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- html2pdf.js for PDF Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
         :root {
-            /* Theme Colors */
-            --bg-dark: #000000;
-            --glass-surface: rgba(20, 20, 20, 0.45); 
-            --glass-border: rgba(255, 255, 255, 0.15);
+            /* Palette — flat charcoal dashboard (shared with VIP Check In) */
+            --app-bg: #020106;
+            --card-bg: #16161c;
+            --solid-bg: #1a1a22;
+            --modal-backdrop: rgba(2, 1, 6, 0.72);
+            --sidebar-bg: rgba(14, 14, 19, 0.92);
+            --highlight-bg: #292935;
+            --inset-bg: #1c1c24;
+            --accent-blue: #6c3bf5;
+            --accent-blue-hover: #7c4dff;
+            --accent-purple: #7c4dff;
+            --accent-pink: #ec4899;
             --text-main: #ffffff;
-            --text-muted: #a1a1aa;
-            
-            /* Gradient Accents */
-            --gradient-accent: linear-gradient(135deg, #0A84FF, #BF5AF2);
-            --gradient-hover: linear-gradient(135deg, #007AFF, #AF52DE);
-            --gradient-fire: linear-gradient(135deg, #FF9500, #FF3B30);
-            --gradient-success: linear-gradient(135deg, #34C759, #30B0C7);
-            --gradient-nolan: linear-gradient(135deg, #FFD60A, #FF9F0A);
-            
-            /* Modern Rounding */
-            --radius-card: 28px;
-            --radius-pill: 100px;
-            --radius-btn: 16px;
-            --blur: 40px;
-            
-            /* Font */
-            --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --text-muted: #9ca3af;
+            --text-dim: #6b7280;
+            --line: #2a2a35;
+            --line-strong: #3f3f50;
+
+            /* Semantic */
+            --success-text: #4ade80;
+            --success-bg: rgba(74, 222, 128, 0.1);
+            --success-border: rgba(74, 222, 128, 0.25);
+            --warning-text: #fbbf24;
+            --warning-bg: rgba(251, 191, 36, 0.1);
+            --warning-border: rgba(251, 191, 36, 0.25);
+            --danger-text: #f87171;
+            --danger-bg: rgba(248, 113, 113, 0.1);
+            --danger-border: rgba(248, 113, 113, 0.25);
+
+            /* Names used across components, inline styles and the email editors */
+            --bg-page: var(--app-bg);
+            --bg-surface: var(--card-bg);
+            --bg-hover: rgba(255, 255, 255, 0.04);
+            --border-light: var(--line);
+            --border-medium: var(--line-strong);
+            --brand-primary: var(--accent-purple);
+            --brand-primary-hover: var(--accent-blue);
+            --brand-primary-light: rgba(124, 77, 255, 0.12);
+            --gradient-accent: var(--accent-blue);
+            --gradient-purple: var(--accent-blue);
+            --gradient-success: #16a34a;
+            --gradient-danger: #dc2626;
+            --gradient-warning: #fbbf24;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 24px;
+
+            /* Legacy aliases */
+            --bg-dark: var(--app-bg);
+            --glass-surface: var(--card-bg);
+            --glass-surface-light: rgba(255, 255, 255, 0.04);
+            --glass-border: var(--line);
+            --glass-border-strong: var(--line-strong);
+            --glass-hover: rgba(255, 255, 255, 0.04);
+            --glass-active: rgba(255, 255, 255, 0.08);
+            --glass-highlight: none;
+            --input-bg: var(--inset-bg);
+            --card-border: var(--line);
+            --row-hover: rgba(255, 255, 255, 0.025);
+            --table-border: var(--line);
+            --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --toast-bg: #ffffff;
+            --modal-bg: #16161c;
+            --loader-bg: #222228;
+            --text-inverse: #000000;
+            --radius-card: var(--radius-xl);
+            --radius-inner: var(--radius-lg);
+            --radius-input: 12px;
+            --radius-button: 9999px;
+            --radius-sm: 6px;
+            --blur: 0px;
+            --font-stack: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+            /* Arts additions mapped onto the VA palette */
+            --radius-pill: 9999px;
+            --radius-btn: 12px;
+            --gradient-fire: #ef4444;
+            --gradient-nolan: #fbbf24;
+            --gradient-hover: var(--accent-blue-hover);
         }
+
+        html { background-color: var(--app-bg); color-scheme: dark; }
 
         /* Base Setup */
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
             margin: 0;
             font-family: var(--font-stack);
+            font-size: 14px;
             color: var(--text-main);
-            background-color: var(--bg-dark);
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+            background-color: transparent;
             min-height: 100vh;
             padding-bottom: 60px;
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
             overflow-x: hidden;
         }
 
         /* Scrollbar Utilities */
-        ::-webkit-scrollbar { width: 8px; height: 8px;}
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; border: 2px solid var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #52525b; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        #bg-container {
+            position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh;
+            z-index: -1; pointer-events: none; overflow: hidden;
+            background-color: #020106;
+            background-image: linear-gradient(180deg, #000000 0%, #03020a 38%, #130830 70%, #381b9e 92%, #6d3df0 100%);
+        }
+        .wave-track { position: absolute; left: 0; bottom: -8%; width: 200%; will-change: transform; }
+        .wave-1 { height: 58vh; min-height: 360px; filter: blur(48px); opacity: 0.72; animation: oceanDrift 24s linear infinite; }
+        .wave-2 { height: 46vh; min-height: 290px; bottom: -10%; filter: blur(36px); opacity: 0.8; animation: oceanDriftReverse 18s linear infinite; }
+        .wave-3 { height: 34vh; min-height: 220px; bottom: -12%; filter: blur(28px); opacity: 0.88; animation: oceanDrift 13s linear infinite; }
+        .wave-swell { width: 100%; height: 100%; will-change: transform; }
+        .wave-swell svg { width: 100%; height: 100%; display: block; }
+        .swell-1 { animation: oceanSwell 9s ease-in-out infinite; }
+        .swell-2 { animation: oceanSwell 7s ease-in-out infinite -3s; }
+        .swell-3 { animation: oceanSwell 5.5s ease-in-out infinite -1.5s; }
+        @keyframes oceanDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+        @keyframes oceanDriftReverse { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+        @keyframes oceanSwell { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-22px) scaleY(1.07); } }
+        @media (prefers-reduced-motion: reduce) { .wave-track, .wave-swell { animation: none; } }
+        /* Touch devices: fade the bottom edge to near-black so iOS Safari tints its toolbar dark. */
+        .bar-tint { display: none; }
+        @media (hover: none) and (pointer: coarse) {
+            .bar-tint {
+                display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
+                height: calc(env(safe-area-inset-bottom, 0px) + 90px);
+                background: linear-gradient(180deg, rgba(2, 1, 6, 0) 0%, rgba(2, 1, 6, 0.85) 55%, #020106 85%);
+            }
+        }
 
         /* Unified Rounding Utility Classes */
         .r-card { border-radius: var(--radius-card); }
@@ -65,11 +160,9 @@
         .r-pill { border-radius: var(--radius-pill); }
 
         .frosted {
-            background: var(--glass-surface);
-            backdrop-filter: blur(var(--blur)) saturate(150%);
-            -webkit-backdrop-filter: blur(var(--blur)) saturate(150%);
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-card);
         }
 
         .app-container {
@@ -94,7 +187,7 @@
         
         .loader {
             border: 2px solid rgba(255,255,255,0.2);
-            border-top: 2px solid #0A84FF;
+            border-top: 2px solid #7c4dff;
             border-radius: 50%;
             width: 12px; height: 12px;
             animation: spin 1s linear infinite;
@@ -104,7 +197,7 @@
         /* Segmented Tabs */
         .nav-tab { cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); outline: none; }
         .nav-tab:hover { background-color: rgba(255, 255, 255, 0.05); color: #fff; }
-        .nav-tab.active-tab { background-color: rgba(255, 255, 255, 0.15); color: #fff; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4); }
+        .nav-tab.active-tab { background-color: var(--accent-blue); color: #fff; box-shadow: 0 2px 10px rgba(108, 59, 245, 0.35); }
         
         .btn-action-icon {
             background: rgba(255,255,255,0.06);
@@ -120,27 +213,23 @@
         @media(min-width: 768px) { .btn-action-icon { height: 46px; width: 46px; } }
         .btn-action-icon:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); }
 
-        .btn-stats { 
-            background: var(--gradient-accent); border: none; padding: 0 16px; 
-            box-shadow: 0 8px 20px rgba(10, 132, 255, 0.2); color: white; 
-            height: 40px; font-weight: 700; cursor: pointer; transition: 0.3s;
+        .btn-stats {
+            background: var(--accent-blue); border: none; padding: 0 20px;
+            border-radius: 9999px; color: white; font-weight: 600;
+            box-shadow: 0 4px 14px rgba(108, 59, 245, 0.35);
+            height: 40px; cursor: pointer; transition: 0.2s; font-family: var(--font-stack);
         }
         @media(min-width: 768px) { .btn-stats { height: 46px; padding: 0 24px; } }
-        .btn-stats:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(10, 132, 255, 0.4); }
+        .btn-stats:hover { background: var(--accent-blue-hover); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(108, 59, 245, 0.45); }
 
         /* General Dark Inputs */
         input, select, textarea {
-            background: rgba(0,0,0,0.3); color: white;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            outline: none; transition: 0.2s;
+            background: var(--inset-bg); color: var(--text-main);
+            border: 1px solid var(--line);
+            outline: none; transition: border-color 0.15s, box-shadow 0.15s;
         }
-        input:focus, select:focus, textarea:focus { border-color: #0A84FF; box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.2); background: rgba(0,0,0,0.5);}
-        select option { background: #111; color: #fff; }
-
-        /* Tables */
-        .table-container { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px;}
+        input:focus, select:focus, textarea:focus { border-color: var(--accent-purple); box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.18); }
+        select option { background: var(--solid-bg); color: #fff; }
         table { width: 100%; text-align: left; border-collapse: collapse; }
         thead { background: rgba(255,255,255,0.05); }
         th { padding: 18px 20px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; border-bottom: 1px solid var(--glass-border); white-space: nowrap; user-select: none;}
@@ -166,11 +255,11 @@
         .cal-cell { min-height: 120px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px; transition: 0.2s; overflow: hidden; }
         .cal-cell:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); }
         .cal-cell.faded { opacity: 0.3; }
-        .cal-event { background: var(--gradient-accent); color: white; font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; box-shadow: 0 4px 10px rgba(10, 132, 255, 0.3);}
+        .cal-event { background: var(--gradient-accent); color: white; font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; box-shadow: 0 4px 10px rgba(124, 77, 255, 0.3);}
         
         .cal-deadline {
             background: rgba(255, 255, 255, 0.05);
-            color: #a1a1aa;
+            color: #9ca3af;
             font-size: 0.65rem;
             font-weight: 600;
             padding: 3px 6px;
@@ -187,22 +276,21 @@
         /* Modal Base */
         .modal { position: fixed; inset: 0; z-index: 999; display: flex; justify-content: center; align-items: center; padding: 20px; }
         .modal.hidden { display: none !important; }
-        .modal-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);}
+        .modal-bg { position: absolute; inset: 0; background: var(--modal-backdrop);}
         
         .modal-content {
             position: relative; width: 100%; max-width: 850px; max-height: 90vh;
-            background: var(--glass-surface);
-            backdrop-filter: blur(var(--blur)) saturate(150%);
-            -webkit-backdrop-filter: blur(var(--blur)) saturate(150%);
-            border: 1px solid var(--glass-border);
-            display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-md);
         }
         .modal-header { padding: 24px 32px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;}
         .modal-body { padding: 32px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; min-height: 0; }
         .modal-footer { padding: 24px 32px; border-top: 1px solid var(--glass-border); flex-shrink: 0;}
 
-        .btn-modal { width: 100%; padding: 16px; font-size: 1rem; font-weight: 700; cursor: pointer; border: none; transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1); background: var(--gradient-accent); color: white; }
-        .btn-modal:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(10, 132, 255, 0.4); }
+        .btn-modal { width: 100%; padding: 14px 16px; font-size: 1rem; font-weight: 600; cursor: pointer; border: none; border-radius: 9999px; background: var(--accent-blue); color: white; transition: 0.2s; font-family: var(--font-stack); }
+        .btn-modal:hover { background: var(--accent-blue-hover); }
 
         .badge { padding: 6px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; white-space: nowrap;}
         .badge-fire { background: var(--gradient-fire); }
@@ -225,10 +313,23 @@
 
 <body>
 
+<div id="bg-container" class="night-bg" aria-hidden="true">
+    <div class="wave-track wave-1"><div class="wave-swell swell-1">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#5c2ee0" d="M0 160 C180 60 540 60 720 160 C900 260 1260 260 1440 160 C1620 60 1980 60 2160 160 C2340 260 2700 260 2880 160 L2880 320 L0 320 Z"/></svg>
+    </div></div>
+    <div class="wave-track wave-2"><div class="wave-swell swell-2">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#9a6cff" d="M0 175 C180 75 540 75 720 175 C900 275 1260 275 1440 175 C1620 75 1980 75 2160 175 C2340 275 2700 275 2880 175 L2880 320 L0 320 Z"/></svg>
+    </div></div>
+    <div class="wave-track wave-3"><div class="wave-swell swell-3">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#ebe0ff" d="M0 190 C180 90 540 90 720 190 C900 290 1260 290 1440 190 C1620 90 1980 90 2160 190 C2340 290 2700 290 2880 190 L2880 320 L0 320 Z"/></svg>
+    </div></div>
+</div>
+<div class="bar-tint" aria-hidden="true"></div>
+
 <!-- ====================================================== -->
 <!-- AUTH / LOCK SCREEN -->
 <!-- ====================================================== -->
-<div id="auth-screen" class="hidden fixed inset-0 z-[9999] flex flex-col justify-center items-center p-5 transition-opacity duration-500" style="background: rgba(0,0,0,0.3); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);">
+<div id="auth-screen" class="hidden fixed inset-0 z-[9999] flex flex-col justify-center items-center p-5 transition-opacity duration-500" style="background: rgba(2, 1, 6, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
     <div class="frosted r-card p-8 sm:p-10 w-full max-w-[420px] flex flex-col items-center shadow-2xl">
         
         <!-- Minimalist Lock Icon OR Custom App Icon -->
@@ -238,14 +339,14 @@
         </div>
 
         <!-- Gradient App Title -->
-        <h1 id="auth-title" class="font-extrabold text-2xl sm:text-3xl bg-clip-text text-transparent bg-gradient-to-r from-[#0A84FF] to-[#BF5AF2] m-0 tracking-tight leading-none mb-2 text-center">Arts Events Manager</h1>
+        <h1 id="auth-title" class="font-extrabold text-2xl sm:text-3xl bg-clip-text text-transparent bg-gradient-to-r from-[#7c4dff] to-[#ec4899] m-0 tracking-tight leading-none mb-2 text-center">Arts Events Manager</h1>
         <p id="auth-subtitle" class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-8 text-center">Authorized Access Only</p>
         
         <!-- Glassy Password Input -->
         <div class="w-full relative mb-2">
-            <input type="password" id="auth-password" class="w-full px-5 py-4 r-btn text-center text-lg font-bold tracking-widest transition-all duration-300 bg-black/50 border border-white/10 focus:border-[#0A84FF] focus:bg-black/80 placeholder-gray-600 shadow-inner" placeholder="••••••••" onkeypress="if(event.key==='Enter') submitAuth()">
+            <input type="password" id="auth-password" class="w-full px-5 py-4 r-btn text-center text-lg font-bold tracking-widest transition-all duration-300 bg-black/50 border border-white/10 focus:border-[#7c4dff] focus:bg-black/80 placeholder-gray-600 shadow-inner" placeholder="••••••••" onkeypress="if(event.key==='Enter') submitAuth()">
         </div>
-        <p id="auth-error-msg" class="text-[#FF3B30] text-[10px] font-bold uppercase tracking-widest h-4 opacity-0 transition-opacity duration-300 mb-6 text-center">Incorrect Password</p>
+        <p id="auth-error-msg" class="text-[#f87171] text-[10px] font-bold uppercase tracking-widest h-4 opacity-0 transition-opacity duration-300 mb-6 text-center">Incorrect Password</p>
         
         <!-- Matching App Action Button -->
         <button onclick="submitAuth()" class="btn-modal r-btn text-lg w-full">
@@ -265,10 +366,10 @@
             <div class="flex flex-col min-w-0">
                 <div class="flex items-center gap-2 sm:gap-3">
                     <img id="app-header-icon" src="" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg object-contain hidden shadow-sm border border-white/20 bg-black/20 flex-shrink-0" alt="App Icon">
-                    <h1 id="app-title-display" class="font-extrabold text-xl sm:text-2xl bg-clip-text text-transparent bg-gradient-to-r from-[#0A84FF] to-[#BF5AF2] m-0 tracking-tight leading-none truncate">Arts Events Manager</h1>
+                    <h1 id="app-title-display" class="font-extrabold text-xl sm:text-2xl bg-clip-text text-transparent bg-gradient-to-r from-[#7c4dff] to-[#ec4899] m-0 tracking-tight leading-none truncate">Arts Events Manager</h1>
                 </div>
                 <div class="flex items-center gap-3 mt-1.5">
-                    <select id="year-selector" onchange="handleYearChange(this.value)" class="bg-[#0A84FF]/10 hover:bg-[#0A84FF]/20 border border-[#0A84FF]/20 r-pill px-2 py-1 text-[10px] sm:text-xs font-bold text-[#0A84FF] outline-none cursor-pointer transition appearance-none shadow-sm">
+                    <select id="year-selector" onchange="handleYearChange(this.value)" class="bg-[#7c4dff]/10 hover:bg-[#7c4dff]/20 border border-[#7c4dff]/20 r-pill px-2 py-1 text-[10px] sm:text-xs font-bold text-[#7c4dff] outline-none cursor-pointer transition appearance-none shadow-sm">
                     </select>
                     <div class="brand-stat !mt-0">
                         <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
@@ -334,7 +435,7 @@
         <!-- Needs Attention Widget -->
         <div id="upcoming-widget" class="mb-8 frosted r-card p-6 hidden">
             <div class="flex items-center gap-3 mb-4">
-                <div class="w-8 h-8 rounded-full bg-[#FF3B30]/20 text-[#FF3B30] flex items-center justify-center">
+                <div class="w-8 h-8 rounded-full bg-[#f87171]/20 text-[#f87171] flex items-center justify-center">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 </div>
                 <h3 class="font-bold text-lg text-white">Needs Attention</h3>
@@ -469,7 +570,7 @@
                             <tr>
                                 <th class="w-[150px] !cursor-default">Month</th>
                                 <th class="w-[200px] !cursor-default">Allocated</th>
-                                <th class="text-[#0A84FF] !cursor-default">Used</th>
+                                <th class="text-[#7c4dff] !cursor-default">Used</th>
                                 <th class="text-right !cursor-default">Remaining</th>
                                 <th class="w-[80px] text-center action-col !cursor-default">Act</th>
                             </tr>
@@ -481,7 +582,7 @@
                 </div>
                 <!-- Add Month Button -->
                 <div class="p-5 border-t border-white/10 action-col text-center" id="add-month-container">
-                    <button onclick="addBudgetMonth()" class="text-sm font-bold text-[#BF5AF2] hover:text-white transition flex items-center gap-2 justify-center w-full outline-none">
+                    <button onclick="addBudgetMonth()" class="text-sm font-bold text-[#ec4899] hover:text-white transition flex items-center gap-2 justify-center w-full outline-none">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Add Custom Month
                     </button>
                 </div>
@@ -538,7 +639,7 @@
                     <button id="btn-submit-expense" onclick="saveExpense()" class="flex-1 bg-white/10 border border-white/20 text-white py-4 r-btn font-bold hover:bg-white/20 transition text-lg shadow-lg outline-none">
                         Submit Expense
                     </button>
-                    <button id="btn-cancel-expense" onclick="cancelEditExpense()" class="hidden bg-[#FF3B30]/10 border border-[#FF3B30]/30 text-[#FF3B30] px-6 py-4 r-btn font-bold hover:bg-[#FF3B30]/20 transition text-lg shadow-lg outline-none">
+                    <button id="btn-cancel-expense" onclick="cancelEditExpense()" class="hidden bg-[#f87171]/10 border border-[#f87171]/30 text-[#f87171] px-6 py-4 r-btn font-bold hover:bg-[#f87171]/20 transition text-lg shadow-lg outline-none">
                         Cancel
                     </button>
                 </div>
@@ -549,11 +650,11 @@
                 <div class="p-6 border-b border-white/10 flex justify-between items-center">
                     <h3 class="font-bold text-xl">Recent Expenses</h3>
                     <div class="flex gap-2">
-                        <button onclick="deleteAllExpenses()" class="text-[10px] font-bold text-[#FF3B30] bg-[#FF3B30]/10 px-3 py-1.5 r-pill border border-[#FF3B30]/30 hover:bg-[#FF3B30]/20 transition uppercase tracking-wider flex items-center gap-1 sm:gap-2">
+                        <button onclick="deleteAllExpenses()" class="text-[10px] font-bold text-[#f87171] bg-[#f87171]/10 px-3 py-1.5 r-pill border border-[#f87171]/30 hover:bg-[#f87171]/20 transition uppercase tracking-wider flex items-center gap-1 sm:gap-2">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                             <span class="hidden sm:inline">Delete All</span>
                         </button>
-                        <label class="cursor-pointer text-[10px] font-bold text-[#0A84FF] bg-[#0A84FF]/10 px-3 py-1.5 r-pill border border-[#0A84FF]/30 hover:bg-[#0A84FF]/20 transition uppercase tracking-wider flex items-center gap-1 sm:gap-2">
+                        <label class="cursor-pointer text-[10px] font-bold text-[#7c4dff] bg-[#7c4dff]/10 px-3 py-1.5 r-pill border border-[#7c4dff]/30 hover:bg-[#7c4dff]/20 transition uppercase tracking-wider flex items-center gap-1 sm:gap-2">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                             <span class="hidden sm:inline">Import CSV</span>
                             <span class="sm:hidden">Import</span>
@@ -616,9 +717,9 @@
                         Upload Custom Background
                         <input type="file" class="hidden" accept="image/*" onchange="handleBackgroundUpload(event)" id="bg-upload-input">
                     </label>
-                    <button onclick="clearBackground()" class="bg-[#FF3B30]/10 hover:bg-[#FF3B30]/20 text-[#FF3B30] border border-[#FF3B30]/30 px-4 py-2.5 r-btn text-xs font-bold transition outline-none">Clear</button>
+                    <button onclick="clearBackground()" class="bg-[#f87171]/10 hover:bg-[#f87171]/20 text-[#f87171] border border-[#f87171]/30 px-4 py-2.5 r-btn text-xs font-bold transition outline-none">Clear</button>
                 </div>
-                <div id="bg-upload-status" class="text-[10px] text-[#0A84FF] font-bold mt-2 text-center hidden"></div>
+                <div id="bg-upload-status" class="text-[10px] text-[#7c4dff] font-bold mt-2 text-center hidden"></div>
             </div>
 
             <!-- App Icon Config -->
@@ -629,9 +730,9 @@
                         Upload Custom Icon
                         <input type="file" class="hidden" accept="image/*" onchange="handleIconUpload(event)" id="icon-upload-input">
                     </label>
-                    <button onclick="clearIcon()" class="bg-[#FF3B30]/10 hover:bg-[#FF3B30]/20 text-[#FF3B30] border border-[#FF3B30]/30 px-4 py-2.5 r-btn text-xs font-bold transition outline-none">Clear</button>
+                    <button onclick="clearIcon()" class="bg-[#f87171]/10 hover:bg-[#f87171]/20 text-[#f87171] border border-[#f87171]/30 px-4 py-2.5 r-btn text-xs font-bold transition outline-none">Clear</button>
                 </div>
-                <div id="icon-upload-status" class="text-[10px] text-[#0A84FF] font-bold mt-2 text-center hidden"></div>
+                <div id="icon-upload-status" class="text-[10px] text-[#7c4dff] font-bold mt-2 text-center hidden"></div>
             </div>
 
             <div>
@@ -660,13 +761,13 @@
         <!-- Modal Header -->
         <div class="modal-header flex-col items-start gap-5">
             <div class="flex justify-between items-center w-full">
-                <h2 id="event-modal-title" class="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#0A84FF] to-[#BF5AF2]">Event Details</h2>
+                <h2 id="event-modal-title" class="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#7c4dff] to-[#ec4899]">Event Details</h2>
                 <button onclick="closeEventModal()" class="text-gray-400 hover:text-white bg-transparent border-none cursor-pointer p-1 flex items-center justify-center transition outline-none">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
             <div class="flex gap-2 sm:gap-3 w-full">
-                <button id="tab-details" onclick="switchTab('details')" class="flex-1 py-2 sm:py-3 text-xs sm:text-sm font-bold r-btn transition border border-[#0A84FF] bg-[#0A84FF]/10 text-[#0A84FF] outline-none">Details</button>
+                <button id="tab-details" onclick="switchTab('details')" class="flex-1 py-2 sm:py-3 text-xs sm:text-sm font-bold r-btn transition border border-[#7c4dff] bg-[#7c4dff]/10 text-[#7c4dff] outline-none">Details</button>
                 <button id="tab-files" onclick="switchTab('files')" class="flex-1 py-2 sm:py-3 text-xs sm:text-sm font-bold r-btn transition border border-transparent text-gray-400 hover:bg-black/20 hover:text-white outline-none">Notes & Files</button>
             </div>
         </div>
@@ -693,11 +794,11 @@
         <div class="modal-header border-b border-white/10 bg-black/40 backdrop-blur-xl">
             <h2 id="file-preview-title" class="text-lg sm:text-xl font-bold text-white truncate pr-4">File Preview</h2>
             <div class="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-                <a id="file-preview-download" href="#" target="_blank" class="text-[10px] sm:text-xs font-bold text-[#0A84FF] bg-[#0A84FF]/10 px-3 py-2 r-pill border border-[#0A84FF]/30 hover:bg-[#0A84FF]/20 transition flex items-center gap-2 uppercase tracking-wider outline-none" download>
+                <a id="file-preview-download" href="#" target="_blank" class="text-[10px] sm:text-xs font-bold text-[#7c4dff] bg-[#7c4dff]/10 px-3 py-2 r-pill border border-[#7c4dff]/30 hover:bg-[#7c4dff]/20 transition flex items-center gap-2 uppercase tracking-wider outline-none" download>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                     Download
                 </a>
-                <button onclick="closeFilePreview()" class="text-gray-400 hover:text-[#FF3B30] bg-black/20 hover:bg-[#FF3B30]/10 border border-transparent hover:border-[#FF3B30]/20 r-pill p-2 flex items-center justify-center transition outline-none">
+                <button onclick="closeFilePreview()" class="text-gray-400 hover:text-[#f87171] bg-black/20 hover:bg-[#f87171]/10 border border-transparent hover:border-[#f87171]/20 r-pill p-2 flex items-center justify-center transition outline-none">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
@@ -924,7 +1025,7 @@
             const errorMsg = document.getElementById('auth-error-msg');
             
             passInput.value = '';
-            passInput.classList.add('!border-[#FF3B30]', '!bg-[#FF3B30]/20');
+            passInput.classList.add('!border-[#f87171]', '!bg-[#f87171]/20');
             errorMsg.classList.remove('opacity-0');
             
             // Add a quick shake animation for the error state
@@ -935,7 +1036,7 @@
             setTimeout(() => passInput.style.transform = 'translateX(0)', 400);
 
             setTimeout(() => {
-                passInput.classList.remove('!border-[#FF3B30]', '!bg-[#FF3B30]/20');
+                passInput.classList.remove('!border-[#f87171]', '!bg-[#f87171]/20');
                 errorMsg.classList.add('opacity-0');
             }, 2000);
         }
@@ -1043,7 +1144,7 @@
             title.innerText = appName + " Report";
             title.style.textAlign = 'center';
             title.style.marginBottom = '20px';
-            title.style.color = '#0A84FF';
+            title.style.color = '#7c4dff';
             container.appendChild(title);
 
             const h2Events = document.createElement('h2');
@@ -1147,7 +1248,7 @@
         if (!row) return;
         
         const thClass = "cursor-pointer hover:text-white transition group select-none";
-        const getIcon = (c) => sortCol === c ? `<span class="ml-1 inline-flex text-[#0A84FF]">${sortDir === 'asc' ? Icons.sortUp : Icons.sortDown}</span>` : `<span class="ml-1 inline-flex text-transparent group-hover:text-gray-500">${Icons.sortDown}</span>`;
+        const getIcon = (c) => sortCol === c ? `<span class="ml-1 inline-flex text-[#7c4dff]">${sortDir === 'asc' ? Icons.sortUp : Icons.sortDown}</span>` : `<span class="ml-1 inline-flex text-transparent group-hover:text-gray-500">${Icons.sortDown}</span>`;
 
         row.innerHTML = `
             <th class="min-w-[200px] ${thClass}" onclick="handleSort('name')">Event Name ${getIcon('name')}</th>
@@ -1210,7 +1311,7 @@
         
         list.innerHTML = topItems.map(item => {
             let statusText = item.diff < 0 ? `${Math.abs(item.diff)}d Overdue` : item.diff === 0 ? 'Due Today' : `In ${item.diff}d`;
-            let colorClass = item.diff < 0 ? 'text-[#FF3B30]' : item.diff <= 3 ? 'text-[#FFD60A]' : 'text-[#34C759]';
+            let colorClass = item.diff < 0 ? 'text-[#f87171]' : item.diff <= 3 ? 'text-[#fbbf24]' : 'text-[#4ade80]';
             
             return `
                 <div class="bg-black/20 border border-white/10 p-3 rounded-xl cursor-pointer hover:bg-white/5 transition" onclick="openEventEditor('${item.evId}')">
@@ -1268,7 +1369,7 @@
             const evExpenses = expensesData.filter(e => e.eventId === ev.id);
             const totalCost = evExpenses.reduce((sum, e) => sum + (Number(e.cost) || 0), 0);
             const remaining = (Number(ev.budget) || 0) - totalCost;
-            const remainingColor = remaining < 0 ? 'text-[#FF3B30]' : 'text-white';
+            const remainingColor = remaining < 0 ? 'text-[#f87171]' : 'text-white';
 
             const tr = document.createElement('tr');
             
@@ -1276,7 +1377,7 @@
                 <td class="font-bold text-white">
                    <div class="flex items-center justify-between gap-3">
                         <span title="${ev.name}" class="whitespace-nowrap">${ev.name}</span>
-                        ${hasFiles(ev) ? `<button onclick="openEventEditor('${ev.id}', 'files')" class="text-[#0A84FF] bg-transparent border-none cursor-pointer flex items-center transition hover:scale-110" title="View Notes & Files">${Icons.clip}</button>` : ''}
+                        ${hasFiles(ev) ? `<button onclick="openEventEditor('${ev.id}', 'files')" class="text-[#7c4dff] bg-transparent border-none cursor-pointer flex items-center transition hover:scale-110" title="View Notes & Files">${Icons.clip}</button>` : ''}
                    </div>
                 </td>
                 <td class="text-gray-400 font-medium">${formatDate(ev.date)}</td>
@@ -1317,7 +1418,7 @@
             });
 
             html += `
-                <td><span class="badge border border-[#FFD60A]/30 text-[#FFD60A] bg-[#FFD60A]/10">${ev.cart || '-'}</span></td>
+                <td><span class="badge border border-[#fbbf24]/30 text-[#fbbf24] bg-[#fbbf24]/10">${ev.cart || '-'}</span></td>
                 <td>
                     <select ${isReadOnly ? 'disabled' : ''} onchange="updateStatus('${ev.id}', this.value)" class="text-[10px] font-bold px-3 py-2 r-btn border-none bg-black/20 uppercase tracking-wider ${isReadOnly?'cursor-not-allowed':''}">
                         <option ${ev.status==='Submit'?'selected':''}>Submit</option>
@@ -1328,8 +1429,8 @@
                 </td>
                 <td class="text-right whitespace-nowrap">
                     <div class="flex items-center justify-end gap-3">
-                        <button onclick="openEventEditor('${ev.id}')" class="text-gray-400 hover:text-[#0A84FF] bg-transparent border-none cursor-pointer flex items-center transition">${Icons.edit}</button>
-                        ${!isReadOnly ? `<button onclick="deleteEvent('${ev.id}')" class="text-gray-400 hover:text-[#FF3B30] bg-transparent border-none cursor-pointer flex items-center transition">${Icons.delete}</button>` : ''}
+                        <button onclick="openEventEditor('${ev.id}')" class="text-gray-400 hover:text-[#7c4dff] bg-transparent border-none cursor-pointer flex items-center transition">${Icons.edit}</button>
+                        ${!isReadOnly ? `<button onclick="deleteEvent('${ev.id}')" class="text-gray-400 hover:text-[#f87171] bg-transparent border-none cursor-pointer flex items-center transition">${Icons.delete}</button>` : ''}
                     </div>
                 </td>
             `;
@@ -1346,7 +1447,7 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
                     <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end">
                         <h3 class="font-bold text-xl text-white leading-tight pr-4 drop-shadow-md truncate">${ev.name}</h3>
-                        ${hasFiles(ev) ? `<button onclick="event.stopPropagation(); openEventEditor('${ev.id}', 'files')" class="text-[#0A84FF] bg-black/40 backdrop-blur-md rounded-full w-8 h-8 flex items-center justify-center border border-white/10 cursor-pointer text-sm flex-shrink-0 hover:bg-black/60 transition shadow-lg" title="View Notes & Files">${Icons.clip}</button>` : ''}
+                        ${hasFiles(ev) ? `<button onclick="event.stopPropagation(); openEventEditor('${ev.id}', 'files')" class="text-[#7c4dff] bg-black/40 backdrop-blur-md rounded-full w-8 h-8 flex items-center justify-center border border-white/10 cursor-pointer text-sm flex-shrink-0 hover:bg-black/60 transition shadow-lg" title="View Notes & Files">${Icons.clip}</button>` : ''}
                     </div>
                 </div>
                 <div class="p-6 flex flex-col flex-1">
@@ -1383,8 +1484,8 @@
                             <span class="text-xs text-gray-400 font-medium truncate" title="Coordinator: ${ev.contact || 'None'}">👤 ${ev.contact || 'Unassigned'}</span>
                         </div>
                         <div class="flex gap-4 items-center flex-shrink-0">
-                            <button onclick="openEventEditor('${ev.id}')" class="text-gray-400 hover:text-[#0A84FF] bg-transparent border-none cursor-pointer flex items-center transition">${Icons.edit}</button>
-                            ${!isReadOnly ? `<button onclick="deleteEvent('${ev.id}')" class="text-gray-400 hover:text-[#FF3B30] bg-transparent border-none cursor-pointer flex items-center transition">${Icons.delete}</button>` : ''}
+                            <button onclick="openEventEditor('${ev.id}')" class="text-gray-400 hover:text-[#7c4dff] bg-transparent border-none cursor-pointer flex items-center transition">${Icons.edit}</button>
+                            ${!isReadOnly ? `<button onclick="deleteEvent('${ev.id}')" class="text-gray-400 hover:text-[#f87171] bg-transparent border-none cursor-pointer flex items-center transition">${Icons.delete}</button>` : ''}
                         </div>
                     </div>
                 </div>
@@ -1450,7 +1551,7 @@
             const today = new Date();
             if(today.getDate()===i && today.getMonth()===month && today.getFullYear()===year) isToday = true;
 
-            let cellContent = `<div class="flex justify-between items-start mb-2"><span class="text-sm font-bold ${isToday ? 'text-[#0A84FF]' : 'text-gray-300'}">${i}</span></div>`;
+            let cellContent = `<div class="flex justify-between items-start mb-2"><span class="text-sm font-bold ${isToday ? 'text-[#7c4dff]' : 'text-gray-300'}">${i}</span></div>`;
             
             // Render main events
             dayEvents.forEach(ev => {
@@ -1459,7 +1560,7 @@
 
             // Render deadlines underneath
             dayDeadlines.forEach(dl => {
-                let dotColor = dl.completed ? 'bg-[#34C759]' : 'bg-[#FFD60A]';
+                let dotColor = dl.completed ? 'bg-[#4ade80]' : 'bg-[#fbbf24]';
                 let strikeClass = dl.completed ? 'line-through opacity-40' : '';
                 cellContent += `
                     <div onclick="openEventEditor('${dl.evId}')" class="cal-deadline ${strikeClass}" title="${dl.taskName} (${dl.evName})">
@@ -1469,7 +1570,7 @@
                 `;
             });
 
-            html += `<div class="cal-cell ${isToday ? 'border-[#0A84FF]/50 bg-[#0A84FF]/5' : ''}">${cellContent}</div>`;
+            html += `<div class="cal-cell ${isToday ? 'border-[#7c4dff]/50 bg-[#7c4dff]/5' : ''}">${cellContent}</div>`;
         }
 
         const totalCells = firstDay + daysInMonth;
@@ -1528,7 +1629,7 @@
         const btnSubmit = document.getElementById('btn-submit-expense');
         btnSubmit.innerText = 'Update Expense';
         btnSubmit.classList.remove('bg-white/10', 'border-white/20', 'text-white');
-        btnSubmit.classList.add('bg-[#0A84FF]/20', 'border-[#0A84FF]/50', 'text-[#0A84FF]');
+        btnSubmit.classList.add('bg-[#7c4dff]/20', 'border-[#7c4dff]/50', 'text-[#7c4dff]');
         
         document.getElementById('btn-cancel-expense').classList.remove('hidden');
         document.getElementById('expense-form-card').scrollIntoView({ behavior: 'smooth' });
@@ -1542,7 +1643,7 @@
         
         const btnSubmit = document.getElementById('btn-submit-expense');
         btnSubmit.innerText = 'Submit Expense';
-        btnSubmit.classList.remove('bg-[#0A84FF]/20', 'border-[#0A84FF]/50', 'text-[#0A84FF]');
+        btnSubmit.classList.remove('bg-[#7c4dff]/20', 'border-[#7c4dff]/50', 'text-[#7c4dff]');
         btnSubmit.classList.add('bg-white/10', 'border-white/20', 'text-white');
         
         document.getElementById('btn-cancel-expense').classList.add('hidden');
@@ -1811,11 +1912,11 @@
                     </div>
                 </td>
                 <td class="font-mono font-bold text-base">$${used.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                <td class="font-mono text-right font-bold text-base ${remaining < 0 ? 'text-[#FF3B30]' : 'text-white'}">
+                <td class="font-mono text-right font-bold text-base ${remaining < 0 ? 'text-[#f87171]' : 'text-white'}">
                     $${remaining.toLocaleString(undefined, {minimumFractionDigits: 2})}
                 </td>
                 <td class="text-center action-col">
-                    ${!isReadOnly ? `<button onclick="removeBudgetMonth(${index})" class="text-gray-500 hover:text-[#FF3B30] bg-transparent border-none cursor-pointer p-3 leading-none flex items-center justify-center w-full transition">${Icons.delete}</button>` : ''}
+                    ${!isReadOnly ? `<button onclick="removeBudgetMonth(${index})" class="text-gray-500 hover:text-[#f87171] bg-transparent border-none cursor-pointer p-3 leading-none flex items-center justify-center w-full transition">${Icons.delete}</button>` : ''}
                 </td>
             `;
             monthsBody.appendChild(tr);
@@ -1853,8 +1954,8 @@
                 <div class="text-right flex-shrink-0">
                     <div class="font-mono font-bold text-white text-lg">$${Number(exp.cost).toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
                     <div class="flex justify-end gap-3 mt-1">
-                        ${!isReadOnly ? `<button onclick="editExpense('${exp.id}')" class="text-[#0A84FF] hover:text-white text-[10px] uppercase tracking-wider font-bold bg-transparent border-none cursor-pointer">Edit</button>` : ''}
-                        ${!isReadOnly ? `<button onclick="deleteExpense('${exp.id}')" class="text-[#FF3B30] hover:text-white text-[10px] uppercase tracking-wider font-bold bg-transparent border-none cursor-pointer">Delete</button>` : ''}
+                        ${!isReadOnly ? `<button onclick="editExpense('${exp.id}')" class="text-[#7c4dff] hover:text-white text-[10px] uppercase tracking-wider font-bold bg-transparent border-none cursor-pointer">Edit</button>` : ''}
+                        ${!isReadOnly ? `<button onclick="deleteExpense('${exp.id}')" class="text-[#f87171] hover:text-white text-[10px] uppercase tracking-wider font-bold bg-transparent border-none cursor-pointer">Delete</button>` : ''}
                     </div>
                 </div>
             `;
@@ -1882,7 +1983,7 @@
                         ${isReadOnly ? 'disabled class="read-only-input w-28 px-4 py-2 r-btn text-base"' : `onchange="updateAttendance('${ev.id}', this.value)" class="w-28 px-4 py-2 r-btn text-base"`}
                         placeholder="0">
                 </td>
-                <td class="font-mono text-[#0A84FF] font-bold text-base">$${costPerStudent.toFixed(2)}</td>
+                <td class="font-mono text-[#7c4dff] font-bold text-base">$${costPerStudent.toFixed(2)}</td>
             `;
             finBody.appendChild(tr);
         });
@@ -1924,7 +2025,7 @@
                                 Upload New Image
                                 <input type="file" class="hidden" accept="image/*" onchange="handleCoverImageUpload(event, '${ev.id}')" ${isReadOnly ? 'disabled' : ''}>
                             </label>
-                            <div id="upload-status-${ev.id}" class="text-[10px] text-[#0A84FF] font-bold mt-2 text-center hidden"></div>
+                            <div id="upload-status-${ev.id}" class="text-[10px] text-[#7c4dff] font-bold mt-2 text-center hidden"></div>
                         </div>
                         <div>
                             <label class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block mb-2">Google Drive Link</label>
@@ -1932,7 +2033,7 @@
                                 <input type="text" value="${ev.photosLink || ''}" 
                                     ${isReadOnly ? 'disabled class="read-only-input flex-1 px-4 py-2.5 r-btn text-sm"' : `onchange="updateEventPhoto('${ev.id}', 'photosLink', this.value)" class="flex-1 px-4 py-2.5 r-btn text-sm"`}
                                     placeholder="Paste Drive link...">
-                                ${ev.photosLink ? `<a href="${ev.photosLink}" target="_blank" class="bg-[#0A84FF]/20 text-[#0A84FF] px-4 py-2.5 r-btn border border-[#0A84FF]/30 hover:bg-[#0A84FF]/30 flex items-center justify-center transition">${Icons.external}</a>` : ''}
+                                ${ev.photosLink ? `<a href="${ev.photosLink}" target="_blank" class="bg-[#7c4dff]/20 text-[#7c4dff] px-4 py-2.5 r-btn border border-[#7c4dff]/30 hover:bg-[#7c4dff]/30 flex items-center justify-center transition">${Icons.external}</a>` : ''}
                             </div>
                         </div>
                     </div>
@@ -2024,7 +2125,7 @@
                 appCont.style.opacity = '1';
                 appCont.style.pointerEvents = 'auto';
             }
-            if (dot) dot.className = "w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#0A84FF] shadow-[0_0_8px_rgba(10,132,255,0.5)]";
+            if (dot) dot.className = "w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#7c4dff] shadow-[0_0_8px_rgba(124,77,255,0.5)]";
             if (text) text.innerText = "Live";
             
             // 5. Resume normal background sync
@@ -2065,7 +2166,7 @@
             dot.className = "loader";
             text.innerText = "Syncing...";
         } else {
-            dot.className = "w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#0A84FF] shadow-[0_0_8px_rgba(10,132,255,0.5)]";
+            dot.className = "w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#7c4dff] shadow-[0_0_8px_rgba(124,77,255,0.5)]";
             text.innerText = "Live";
         }
     }
@@ -2343,13 +2444,13 @@
         if (statusEl) { 
             statusEl.innerText = "Compressing & Uploading..."; 
             statusEl.classList.remove('hidden'); 
-            statusEl.classList.replace('text-[#FF3B30]', 'text-[#0A84FF]');
+            statusEl.classList.replace('text-[#f87171]', 'text-[#7c4dff]');
         }
 
         file = await compressImage(file);
 
         if (file.size > 5 * 1024 * 1024) {
-            if (statusEl) { statusEl.innerText = "File too large (>5MB)"; statusEl.classList.remove('hidden'); statusEl.classList.replace('text-[#0A84FF]', 'text-[#FF3B30]'); }
+            if (statusEl) { statusEl.innerText = "File too large (>5MB)"; statusEl.classList.remove('hidden'); statusEl.classList.replace('text-[#7c4dff]', 'text-[#f87171]'); }
             e.target.value = '';
             return;
         }
@@ -2379,13 +2480,13 @@
         if (statusEl) { 
             statusEl.innerText = "Compressing & Uploading..."; 
             statusEl.classList.remove('hidden'); 
-            statusEl.classList.replace('text-[#FF3B30]', 'text-[#0A84FF]');
+            statusEl.classList.replace('text-[#f87171]', 'text-[#7c4dff]');
         }
 
         file = await compressImage(file);
 
         if (file.size > 5 * 1024 * 1024) {
-            if (statusEl) { statusEl.innerText = "File too large (>5MB)"; statusEl.classList.remove('hidden'); statusEl.classList.replace('text-[#0A84FF]', 'text-[#FF3B30]'); }
+            if (statusEl) { statusEl.innerText = "File too large (>5MB)"; statusEl.classList.remove('hidden'); statusEl.classList.replace('text-[#7c4dff]', 'text-[#f87171]'); }
             e.target.value = '';
             return;
         }
@@ -2417,7 +2518,7 @@
         file = await compressImage(file);
 
         if (file.size > 5 * 1024 * 1024) {
-            if (statusEl) { statusEl.innerText = "File too large (>5MB)"; statusEl.classList.replace('text-[#0A84FF]', 'text-[#FF3B30]'); }
+            if (statusEl) { statusEl.innerText = "File too large (>5MB)"; statusEl.classList.replace('text-[#7c4dff]', 'text-[#f87171]'); }
             e.target.value = '';
             return;
         }
@@ -2475,16 +2576,16 @@
                     <span class="text-gray-400 flex items-center justify-center flex-shrink-0">${Icons.file}</span>
                     <div class="min-w-0 flex-1">
                         <div class="text-sm font-bold text-white truncate">
-                            ${f.url ? `<button type="button" onclick="openFilePreview('${f.url}', '${f.name.replace(/'/g, "\\'")}')" class="text-[#0A84FF] hover:underline text-left truncate block w-full bg-transparent border-none p-0 cursor-pointer outline-none" title="${f.name}">${f.name}</button>` : f.name}
+                            ${f.url ? `<button type="button" onclick="openFilePreview('${f.url}', '${f.name.replace(/'/g, "\\'")}')" class="text-[#7c4dff] hover:underline text-left truncate block w-full bg-transparent border-none p-0 cursor-pointer outline-none" title="${f.name}">${f.name}</button>` : f.name}
                         </div>
                         <div class="text-[10px] sm:text-xs text-gray-500 font-medium mt-1 uppercase tracking-wider">${f.size || 'Drive File'} • ${f.date}</div>
                     </div>
                 </div>
                 <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-                    ${f.status === 'uploading' ? '<span class="text-xs text-[#BF5AF2] font-bold animate-pulse px-2">Uploading...</span>' : ''}
-                    ${f.status === 'error' ? '<span class="text-xs text-[#FF3B30] font-bold px-2">Failed</span>' : ''}
+                    ${f.status === 'uploading' ? '<span class="text-xs text-[#ec4899] font-bold animate-pulse px-2">Uploading...</span>' : ''}
+                    ${f.status === 'error' ? '<span class="text-xs text-[#f87171] font-bold px-2">Failed</span>' : ''}
                     ${!isReadOnly && f.status !== 'uploading' ? `<button type="button" onclick="renameFile('${catId}', '${f.id}')" class="text-gray-400 hover:text-white p-2 bg-transparent border-none cursor-pointer flex items-center justify-center transition outline-none" title="Rename File">${Icons.edit}</button>` : ''}
-                    ${!isReadOnly ? `<button type="button" onclick="removeFile('${catId}', '${f.id}')" class="text-[#FF3B30] hover:text-white p-2 bg-transparent border-none cursor-pointer flex items-center justify-center transition outline-none" title="Delete File">${Icons.close}</button>` : ''}
+                    ${!isReadOnly ? `<button type="button" onclick="removeFile('${catId}', '${f.id}')" class="text-[#f87171] hover:text-white p-2 bg-transparent border-none cursor-pointer flex items-center justify-center transition outline-none" title="Delete File">${Icons.close}</button>` : ''}
                 </div>
             </div>
         `).join('');
@@ -2627,7 +2728,7 @@
         
         const body = document.getElementById('file-preview-body');
         // Show Loading state
-        body.innerHTML = '<div class="loader" style="width: 40px; height: 40px; border-width: 4px; border-top-color: #0A84FF;"></div>';
+        body.innerHTML = '<div class="loader" style="width: 40px; height: 40px; border-width: 4px; border-top-color: #7c4dff;"></div>';
         
         document.getElementById('file-preview-modal').classList.remove('hidden');
 
@@ -2641,7 +2742,7 @@
             const img = new Image();
             img.className = "max-w-full max-h-full object-contain shadow-2xl rounded-xl border border-white/10";
             img.onload = () => { body.innerHTML = ''; body.appendChild(img); };
-            img.onerror = () => { body.innerHTML = '<p class="text-[#FF3B30] font-bold text-center">Preview could not be loaded.<br><span class="text-gray-400 font-medium text-sm mt-2 block">Please use the download button instead.</span></p>'; };
+            img.onerror = () => { body.innerHTML = '<p class="text-[#f87171] font-bold text-center">Preview could not be loaded.<br><span class="text-gray-400 font-medium text-sm mt-2 block">Please use the download button instead.</span></p>'; };
             img.src = url;
         } 
         // 2. PDF Preview
@@ -2655,7 +2756,7 @@
                     <svg class="mx-auto mb-5 text-gray-500" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
                     <p class="text-white font-bold text-xl mb-2">No Quick Preview Available</p>
                     <p class="text-gray-400 text-sm mb-8 font-medium">This file format (.${ext}) cannot be previewed natively in the browser.</p>
-                    <a href="${url}" target="_blank" class="inline-flex items-center gap-3 bg-[#0A84FF] text-white hover:bg-[#0A84FF]/80 px-8 py-4 r-pill transition font-bold shadow-[0_10px_25px_rgba(10,132,255,0.3)]">
+                    <a href="${url}" target="_blank" class="inline-flex items-center gap-3 bg-[#7c4dff] text-white hover:bg-[#7c4dff]/80 px-8 py-4 r-pill transition font-bold shadow-[0_10px_25px_rgba(124,77,255,0.3)]">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                         Open / Download File
                     </a>
@@ -2718,7 +2819,7 @@
         const evExpenses = id ? expensesData.filter(e => e.eventId === id) : [];
         const totalCost = evExpenses.reduce((sum, e) => sum + (Number(e.cost) || 0), 0);
         const remaining = (Number(data.budget) || 0) - totalCost;
-        const remainingColor = remaining < 0 ? 'text-[#FF3B30]' : 'text-white';
+        const remainingColor = remaining < 0 ? 'text-[#f87171]' : 'text-white';
         
         const disabledAttr = isReadOnly ? 'disabled' : '';
         const roClass = isReadOnly ? 'opacity-60 cursor-not-allowed' : '';
@@ -2757,12 +2858,12 @@
                 <div class="border-t border-white/10 pt-8 mt-8">
                     <div class="flex justify-between items-center mb-6">
                         <h3 class="text-base font-bold text-white">Deadlines</h3>
-                        ${!isReadOnly ? `<button id="btn-autofill" onclick="forceAutoFillDeadlines()" class="text-[10px] font-bold px-4 py-2 r-pill bg-[#0A84FF]/10 text-[#0A84FF] hover:bg-[#0A84FF]/20 transition border border-[#0A84FF]/30 uppercase tracking-wider">Auto-Fill All</button>` : ''}
+                        ${!isReadOnly ? `<button id="btn-autofill" onclick="forceAutoFillDeadlines()" class="text-[10px] font-bold px-4 py-2 r-pill bg-[#7c4dff]/10 text-[#7c4dff] hover:bg-[#7c4dff]/20 transition border border-[#7c4dff]/30 uppercase tracking-wider">Auto-Fill All</button>` : ''}
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         ${MILESTONE_KEYS.map(k => {
                             const m = data.deadlines?.[k] || {};
-                            return `<div class="bg-black/20 border border-white/10 r-btn p-4 flex flex-col justify-between"><div class="flex justify-between mb-4 items-center"><label class="text-[10px] font-bold text-gray-300 uppercase tracking-wider">${columnLabels[k]||k}</label><input type="checkbox" id="c-${k}" ${m.completed?'checked':''} ${disabledAttr} class="w-5 h-5 rounded accent-[#0A84FF] cursor-pointer"></div><div><input type="date" id="d-${k}" ${disabledAttr} value="${m.date||''}" class="w-full text-sm px-3 py-2 mb-3 r-btn ${roClass}"><input id="a-${k}" ${disabledAttr} value="${m.assignee||''}" placeholder="Assignee Name" class="w-full text-sm px-3 py-2 r-btn ${roClass}"></div></div>`
+                            return `<div class="bg-black/20 border border-white/10 r-btn p-4 flex flex-col justify-between"><div class="flex justify-between mb-4 items-center"><label class="text-[10px] font-bold text-gray-300 uppercase tracking-wider">${columnLabels[k]||k}</label><input type="checkbox" id="c-${k}" ${m.completed?'checked':''} ${disabledAttr} class="w-5 h-5 rounded accent-[#7c4dff] cursor-pointer"></div><div><input type="date" id="d-${k}" ${disabledAttr} value="${m.date||''}" class="w-full text-sm px-3 py-2 mb-3 r-btn ${roClass}"><input id="a-${k}" ${disabledAttr} value="${m.assignee||''}" placeholder="Assignee Name" class="w-full text-sm px-3 py-2 r-btn ${roClass}"></div></div>`
                         }).join('')}
                     </div>
                 </div>
@@ -2815,10 +2916,10 @@
             const btn = document.getElementById('btn-autofill');
             const oldText = btn.innerText;
             btn.innerText = "Set Date First!";
-            btn.classList.add('text-[#FF3B30]', 'border-[#FF3B30]/30', 'bg-[#FF3B30]/10');
+            btn.classList.add('text-[#f87171]', 'border-[#f87171]/30', 'bg-[#f87171]/10');
             setTimeout(() => {
                 btn.innerText = oldText;
-                btn.classList.remove('text-[#FF3B30]', 'border-[#FF3B30]/30', 'bg-[#FF3B30]/10');
+                btn.classList.remove('text-[#f87171]', 'border-[#f87171]/30', 'bg-[#f87171]/10');
             }, 2000);
             return;
         }
@@ -2950,12 +3051,12 @@
 
         if (tab === 'details') {
             detailsTab.classList.remove('hidden'); filesTab.classList.add('hidden');
-            btnDetails.classList.add('border-[#0A84FF]', 'bg-[#0A84FF]/10', 'text-[#0A84FF]'); btnDetails.classList.remove('border-transparent', 'text-gray-400', 'hover:bg-black/20');
-            btnFiles.classList.remove('border-[#0A84FF]', 'bg-[#0A84FF]/10', 'text-[#0A84FF]'); btnFiles.classList.add('border-transparent', 'text-gray-400', 'hover:bg-black/20', 'hover:text-white');
+            btnDetails.classList.add('border-[#7c4dff]', 'bg-[#7c4dff]/10', 'text-[#7c4dff]'); btnDetails.classList.remove('border-transparent', 'text-gray-400', 'hover:bg-black/20');
+            btnFiles.classList.remove('border-[#7c4dff]', 'bg-[#7c4dff]/10', 'text-[#7c4dff]'); btnFiles.classList.add('border-transparent', 'text-gray-400', 'hover:bg-black/20', 'hover:text-white');
         } else {
             detailsTab.classList.add('hidden'); filesTab.classList.remove('hidden');
-            btnFiles.classList.add('border-[#0A84FF]', 'bg-[#0A84FF]/10', 'text-[#0A84FF]'); btnFiles.classList.remove('border-transparent', 'text-gray-400', 'hover:bg-black/20');
-            btnDetails.classList.remove('border-[#0A84FF]', 'bg-[#0A84FF]/10', 'text-[#0A84FF]'); btnDetails.classList.add('border-transparent', 'text-gray-400', 'hover:bg-black/20', 'hover:text-white');
+            btnFiles.classList.add('border-[#7c4dff]', 'bg-[#7c4dff]/10', 'text-[#7c4dff]'); btnFiles.classList.remove('border-transparent', 'text-gray-400', 'hover:bg-black/20');
+            btnDetails.classList.remove('border-[#7c4dff]', 'bg-[#7c4dff]/10', 'text-[#7c4dff]'); btnDetails.classList.add('border-transparent', 'text-gray-400', 'hover:bg-black/20', 'hover:text-white');
         }
     }
     
